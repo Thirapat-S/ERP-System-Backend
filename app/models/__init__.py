@@ -20,3 +20,5 @@ from app.models.salesOrderModel import SalesOrder
 from app.models.salesOrderItemModel import SalesOrderItem
 from app.models.deliveryModel import Delivery
 from app.models.deliveryItemModel import DeliveryItem
+from app.models.districtModel import District
+from app.models.provinceModel import Province

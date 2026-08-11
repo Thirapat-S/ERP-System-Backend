@@ -2,3 +2,7 @@
 env
 
 __pycache__
+
+data
+seed_geography.py
+find_district_by_name.py

@@ -4,15 +4,28 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.schemas.customerSchema import CustomerCreate, CustomerResponse
 from app.models.customerModel import Customer
+from app.models.provinceModel import Province
+from app.models.districtModel import District
 from uuid import UUID
 from app.utils.raiseFunc import raise_error
 
 router = APIRouter(prefix="/customers", tags=["Customers"])
 
+# get all customers
 @router.get("/", response_model=list[CustomerResponse], status_code=200)
-def get_customers(db: Session = Depends(get_db)):
-    return db.query(Customer).all()
+def get_customers(district_id: UUID | None = None, province_id: UUID | None = None, db: Session = Depends(get_db)):
 
+    query = db.query(Customer)
+
+    if district_id:
+        query = query.filter(Customer.district_id == district_id)
+    if province_id:
+        query = query.filter(Customer.province_id == province_id)
+
+    return query.all()
+
+
+#get customer by id
 @router.get("/{customer_id}", response_model=CustomerResponse, status_code=200)
 def get_customer(customer_id: UUID, db: Session = Depends(get_db)):
     customer = db.query(Customer).filter(Customer.id == customer_id).first()
@@ -20,24 +33,50 @@ def get_customer(customer_id: UUID, db: Session = Depends(get_db)):
         raise_error(404, message="Customer not found", error_detail=f"Customer with id: \"{customer_id}\" not found")
     return customer
 
+#create customer 
 @router.post("/", response_model=CustomerResponse, status_code=201)
 def create_customer(customer: CustomerCreate, db: Session = Depends(get_db)):
-    new_customer = Customer(**customer.model_dump())
+    province = db.query(Province).filter(Province.id == customer.province_id).first()
+    if not province:
+        raise_error(400, message="Invalid province", error_detail=f"Province with id \"{customer.province_id}\" does not exist")
 
+    if customer.district_id:
+        district = db.query(District).filter(District.id == customer.district_id).first()
+        if not district:
+            raise_error(400, message="Invalid district", error_detail=f"District with id \"{customer.district_id}\" does not exist")
+
+    new_customer = Customer(**customer.model_dump())
     db.add(new_customer)
+
     try:
         db.commit()
     except IntegrityError as e:
         db.rollback()
-        raise_error(400, message="Database integrity error", error_detail=str(e.orig))
+        error_message = str(e.orig)
+
+        if "customers_email_key" in error_message:
+            raise_error(400, message="This email already used", error_detail=f"Email \"{customer.email}\" already used")
+        else:
+            raise_error(400, message="Database integrity error", error_detail=str(e.orig))
+
     db.refresh(new_customer)
     return new_customer
 
+#update customer
 @router.put("/{customer_id}", response_model=CustomerResponse, status_code=200)
 def update_customer(customer_id: UUID, customer: CustomerCreate, db: Session = Depends(get_db)):
     existing = db.query(Customer).filter(Customer.id == customer_id).first()
     if not existing:
-        raise_error(404, message="Customer is not exists")
+        raise_error(404, message="Customer is not exists", error_detail=f"Can not found customer with id \"{customer_id}\"")
+
+    province = db.query(Province).filter(Province.id == customer.province_id).first()
+    if not province:
+        raise_error(400, message="Invalid province", error_detail=f"Province with id \"{customer.province_id}\" does not exist")
+
+    if customer.district_id:
+        district = db.query(District).filter(District.id == customer.district_id).first()
+        if not district:
+            raise_error(400, message="Invalid district", error_detail=f"District with id \"{customer.district_id}\" does not exist")
 
     for key, value in customer.model_dump().items():
         setattr(existing, key, value)
@@ -46,11 +85,17 @@ def update_customer(customer_id: UUID, customer: CustomerCreate, db: Session = D
         db.commit()
     except IntegrityError as e:
         db.rollback()
-        raise_error(400, message="Database integrity error", error_detail=str(e.orig))
+        error_message = str(e.orig)
+
+        if "customers_email_key" in error_message:
+            raise_error(400, message="This email already used", error_detail=f"Email \"{customer.email}\" already used")
+        else:
+            raise_error(400, message="Database integrity error", error_detail=str(e.orig))
 
     db.refresh(existing)
     return existing
 
+#delete customer
 @router.delete("/{customer_id}", status_code=200)
 def delete_customer(customer_id: UUID, db: Session = Depends(get_db)):
     customer = db.query(Customer).filter(Customer.id == customer_id).first()    
