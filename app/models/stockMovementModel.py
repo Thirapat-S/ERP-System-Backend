@@ -1,4 +1,5 @@
-from sqlalchemy import Column, Enum, ForeignKey, String, DateTime, Numeric, func
+from sqlalchemy import Column, Enum, ForeignKey, String, DateTime, Numeric
+from datetime import datetime, timezone
 from sqlalchemy.orm import relationship
 from sqlalchemy.dialects.postgresql import UUID
 from app.database import Base
@@ -22,7 +23,7 @@ class StockMovement(Base):
     quantity = Column(Numeric(10,2), nullable=False)
     reference_type = Column(String, nullable=False)
     reference_id = Column(UUID(as_uuid=True), nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime(timezone.utc), nullable=False)
 
     product = relationship("Product")
     warehouse = relationship("Warehouse")

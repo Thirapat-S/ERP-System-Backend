@@ -5,13 +5,14 @@ from app.database import get_db
 from app.models.userModel import User
 from app.schemas.userSchema import UserCreate, UserResponse, UserUpdate
 from uuid import UUID
-from app.utils.security import hash_password
+from app.utils.security import Security
 from app.utils.raiseFunc import raise_error
 
 router = APIRouter(prefix="/users", tags=["Users"])
+security = Security()
 
 @router.get("/", response_model=list[UserResponse])
-def get_users(db: Session = Depends(get_db)):
+def get_users(current_user: User = Depends(security.get_current_user), db: Session = Depends(get_db)):
     users = db.query(User).all()
     return users
 
@@ -24,7 +25,7 @@ def get_user(user_id: UUID, db: Session = Depends(get_db)):
 
 @router.post("/", response_model=UserResponse)
 def create_user(user: UserCreate, db: Session = Depends(get_db)):
-    hashed_password = hash_password(user.password_plaintext)
+    hashed_password = security.hash_password(user.password_plaintext)
 
     new_user = User(
         username = user.username,
@@ -63,7 +64,7 @@ def update_user(user_id: UUID, user: UserUpdate, db: Session = Depends(get_db)):
         setattr(existing, key, value)
 
     if user.password_plaintext:
-        existing.password_hash = hash_password(user.password_plaintext)
+        existing.password_hash = security.hash_password(user.password_plaintext)
 
     try:
         db.commit()

@@ -4,3 +4,4 @@ uvicorn
 python-dotenv
 psycopg2-binary
 argon2-cffi
+python-jose[crytography]

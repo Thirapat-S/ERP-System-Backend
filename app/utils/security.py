@@ -1,6 +1,53 @@
 from argon2 import PasswordHasher
+import jose.jwt as jwt
+import os
+from dotenv import load_dotenv
+from uuid import UUID
+from datetime import datetime, timedelta, timezone
+from app.models.userModel import User
+from fastapi import Cookie, Depends
+from sqlalchemy.orm import Session
+from app.database import get_db
+from app.utils.raiseFunc import raise_error
 
-ph = PasswordHasher()
+load_dotenv()
+SECRET = os.getenv("JWT_SECRET")
 
-def hash_password(password_plaintext):
-    return ph.hash(password_plaintext)
+class Security:
+    def __init__(self):
+        self.ph = PasswordHasher()
+
+    def hash_password(self, password_plaintext):
+        return self.ph.hash(password_plaintext)
+
+    def verify_password(self, password_hash, password_plaintext):
+        return self.ph.verify(password_hash, password_plaintext)
+
+    def create_access_token(self, user_id: UUID):
+        expire = datetime.now(timezone.utc) + timedelta(hours=1)
+        payload = {
+            "sub": str(user_id),
+            "exp": expire
+        }
+        token = jwt.encode(payload, SECRET, algorithm="HS256")
+        return token
+
+    def decode_access_token(self, token):
+        return jwt.decode(token, SECRET, algorithms=["HS256"])
+
+    def get_current_user(self, access_token: str | None = Cookie(default=None), db: Session = Depends(get_db) ) -> User:
+        if not access_token:
+            raise_error(401, message="Not authenticated")
+
+        payload = self.decode_access_token(access_token)
+        user_id = payload.get("sub")
+
+        if not user_id:
+            raise_error(401, message="Invalid token")
+
+        data = db.query(User).filter(User.id == user_id).first()
+
+        if not data:
+            raise_error(401, message="Not authenticated")
+
+        return data
