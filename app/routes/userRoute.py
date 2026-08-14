@@ -8,11 +8,11 @@ from uuid import UUID
 from app.utils.security import Security
 from app.utils.raiseFunc import raise_error
 
-router = APIRouter(prefix="/users", tags=["Users"])
 security = Security()
+router = APIRouter(prefix="/users", tags=["Users"])
 
 @router.get("/", response_model=list[UserResponse])
-def get_users(current_user: User = Depends(security.get_current_user), db: Session = Depends(get_db)):
+def get_users(db: Session = Depends(get_db)):
     users = db.query(User).all()
     return users
 
@@ -23,7 +23,7 @@ def get_user(user_id: UUID, db: Session = Depends(get_db)):
         raise_error(404, message="user not found", error_detail=f"user with id: {user_id} not found")
     return user
 
-@router.post("/", response_model=UserResponse)
+@router.post("/", response_model=UserResponse, status_code=201)
 def create_user(user: UserCreate, db: Session = Depends(get_db)):
     hashed_password = security.hash_password(user.password_plaintext)
 

@@ -6,8 +6,10 @@ from app.models.roleModel import Role
 from app.schemas.roleSchema import RoleResponse, RoleCreate
 from uuid import UUID
 from app.utils.raiseFunc import raise_error
+from app.utils.security import Security
 
-router = APIRouter(prefix="/roles", tags=["Roles"])
+security = Security()
+router = APIRouter(prefix="/roles", tags=["Roles"], dependencies=[Depends(security.get_current_user)])
 
 @router.get("/", response_model=list[RoleResponse])
 def get_roles(db: Session = Depends(get_db)):

@@ -1,5 +1,5 @@
 from argon2 import PasswordHasher
-import jose.jwt as jwt
+from jose import jwt, JWTError
 import os
 from dotenv import load_dotenv
 from uuid import UUID
@@ -20,8 +20,11 @@ class Security:
     def hash_password(self, password_plaintext):
         return self.ph.hash(password_plaintext)
 
-    def verify_password(self, password_hash, password_plaintext):
-        return self.ph.verify(password_hash, password_plaintext)
+    def verify_password(self, password_hash, password_plaintext) -> bool:
+        try:
+            return self.ph.verify(password_hash, password_plaintext)
+        except Exception:
+            return False
 
     def create_access_token(self, user_id: UUID):
         expire = datetime.now(timezone.utc) + timedelta(hours=1)
@@ -39,7 +42,10 @@ class Security:
         if not access_token:
             raise_error(401, message="Not authenticated")
 
-        payload = self.decode_access_token(access_token)
+        try:
+            payload = self.decode_access_token(access_token)
+        except JWTError:
+            raise_error(401, message="Invalid or expired token")
         user_id = payload.get("sub")
 
         if not user_id:

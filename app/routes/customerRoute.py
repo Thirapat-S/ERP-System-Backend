@@ -8,8 +8,11 @@ from app.models.provinceModel import Province
 from app.models.districtModel import District
 from uuid import UUID
 from app.utils.raiseFunc import raise_error
+from app.utils.security import Security
 
-router = APIRouter(prefix="/customers", tags=["Customers"])
+
+security = Security()
+router = APIRouter(prefix="/customers", tags=["Customers"], dependencies=[Depends(security.get_current_user)])
 
 # get all customers
 @router.get("/", response_model=list[CustomerResponse], status_code=200)

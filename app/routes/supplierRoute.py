@@ -9,8 +9,10 @@ from app.models.districtModel import District
 from app.models.provinceModel import Province
 from app.utils.location_validator import Location
 from uuid import UUID
+from app.utils.security import Security
 
-router = APIRouter(prefix="/suppliers", tags=["Suppliers"])
+security = Security()
+router = APIRouter(prefix="/suppliers", tags=["Suppliers"], dependencies=[Depends(security.get_current_user)])
 
 @router.get("/", response_model=list[SupplierResponse], status_code=200)
 def get_all_suppliers(district_id: UUID | None = None, province_id: UUID | None = None, db: Session = Depends(get_db)):
@@ -62,18 +64,18 @@ def create_supplier(suppiler: SupplierCreate, db: Session = Depends(get_db)):
     return new_supplier
 
 @router.put("/{supplier_id}", response_model=SupplierResponse, status_code=200)
-def update_supplier(suppiler_id: UUID, suppiler: SupplierCreate, db: Session = Depends(get_db)):
+def update_supplier(supplier_id: UUID, supplier: SupplierCreate, db: Session = Depends(get_db)):
 
-    existing = db.query(Supplier).filter(Supplier.id == suppiler_id).first()
+    existing = db.query(Supplier).filter(Supplier.id == supplier_id).first()
     if not existing:
-        raise_error(404, message="Supplier not found", error_detail=f"Supplier with id \"{suppiler_id}\" is invalid")
+        raise_error(404, message="Supplier not found", error_detail=f"Supplier with id \"{supplier_id}\" is invalid")
 
-    isValidLocation = Location.isValid(province_id=suppiler.province_id, district_id=suppiler.district_id)
+    isValidLocation = Location.isValid(province_id=supplier.province_id, district_id=supplier.district_id, db=db)
 
     if not isValidLocation:
-        raise_error(400, message="Province or district is invalid", error_detail=f"Province [id: {suppiler.province_id}] or district [id: {suppiler.district_id}] is invalid")
+        raise_error(400, message="Province or district is invalid", error_detail=f"Province [id: {supplier.province_id}] or district [id: {supplier.district_id}] is invalid")
 
-    for key, value in suppiler.model_dump().items():
+    for key, value in supplier.model_dump().items():
         setattr(existing, key, value)
 
     db.add(existing)
@@ -85,9 +87,9 @@ def update_supplier(suppiler_id: UUID, suppiler: SupplierCreate, db: Session = D
         error_message = str(e.orig)
 
         if "suppliers_tax_id_key" in error_message:
-            raise_error(400, message="Tax already used", error_detail=f"Tax \"{suppiler.tax_id}\" already used")
+            raise_error(400, message="Tax already used", error_detail=f"Tax \"{supplier.tax_id}\" already used")
         elif "suppliers_email_key" in error_message:
-            raise_error(400, message="Email alraedy used", error_detail=f"Email \"{suppiler.email}\" already used")
+            raise_error(400, message="Email alraedy used", error_detail=f"Email \"{supplier.email}\" already used")
         else:
             raise_error(400, message="Database integrity error", error_detail=error_message)
 
