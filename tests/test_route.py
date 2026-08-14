@@ -1,11 +1,3 @@
-"""
-Tests for every route in the ERP backend.
-
-Covers: auth, users, roles, customers, suppliers, provinces, districts.
-No new routes are defined here - every test exercises an endpoint that
-already exists in app/routes.
-"""
-
 import uuid
 
 from app.models.districtModel import District
@@ -15,7 +7,6 @@ from app.utils.security import Security
 
 security = Security()
 
-# id of the "test_user" role seeded in the dev database (see seed scripts)
 TEST_USER_ROLE_ID = "2ed2be93-03ee-480e-a0c9-3df496aaf43e"
 
 PASSWORD = "testpass123"
@@ -458,7 +449,7 @@ class TestCustomerRoute:
         res = client.delete(f"/customers/{uuid.uuid4()}")
 
         assert res.status_code == 404
-        
+
 class TestSupplierRoute:
 
     def test_suppliers_require_auth(self, client):
@@ -598,11 +589,6 @@ class TestSupplierRoute:
 
         assert res.status_code == 404
 
-
-# ---------------------------------------------------------------------------
-# Provinces (public)
-# ---------------------------------------------------------------------------
-
 class TestProvinceRoute:
 
     def test_get_provinces(self, client, db):
@@ -613,11 +599,6 @@ class TestProvinceRoute:
         data = res.json()
         assert isinstance(data, list)
         assert len(data) >= 1
-
-
-# ---------------------------------------------------------------------------
-# Districts (public)
-# ---------------------------------------------------------------------------
 
 class TestDistrictRoute:
 
