@@ -57,3 +57,11 @@ class Security:
             raise_error(401, message="Not authenticated")
 
         return data
+
+    def get_current_admin(self, access_token: str | None = Cookie(default=None), db: Session = Depends(get_db)):
+        user = self.get_current_user(access_token=access_token, db=db)
+
+        if user.role.name != "admin":
+            raise_error(403, message="admin access required")
+
+        return user

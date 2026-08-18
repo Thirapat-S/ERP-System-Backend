@@ -12,7 +12,7 @@ from app.utils.security import Security
 
 
 security = Security()
-router = APIRouter(prefix="/customers", tags=["Customers"], dependencies=[Depends(security.get_current_user)])
+router = APIRouter(prefix="/customers", tags=["Customers"], dependencies=[Depends(security.get_current_user), Depends(security.get_current_admin)])
 
 # get all customers
 @router.get("/", response_model=list[CustomerResponse], status_code=200)
@@ -41,12 +41,12 @@ def get_customer(customer_id: UUID, db: Session = Depends(get_db)):
 def create_customer(customer: CustomerCreate, db: Session = Depends(get_db)):
     province = db.query(Province).filter(Province.id == customer.province_id).first()
     if not province:
-        raise_error(400, message="Invalid province", error_detail=f"Province with id \"{customer.province_id}\" does not exist")
+        raise_error(400, message="Province is not exists", error_detail=f"Province with id \"{customer.province_id}\" is not exists")
 
     if customer.district_id:
         district = db.query(District).filter(District.id == customer.district_id).first()
         if not district:
-            raise_error(400, message="Invalid district", error_detail=f"District with id \"{customer.district_id}\" does not exist")
+            raise_error(400, message="District is not exists", error_detail=f"District with id \"{customer.district_id}\" is not exists")
 
     new_customer = Customer(**customer.model_dump())
     db.add(new_customer)
