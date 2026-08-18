@@ -9,7 +9,7 @@ from app.utils.raiseFunc import raise_error
 from app.utils.security import Security
 
 security = Security()
-router = APIRouter(prefix="/roles", tags=["Roles"], dependencies=[Depends(security.get_current_user)])
+router = APIRouter(prefix="/roles", tags=["Roles"], dependencies=[Depends(security.get_current_user), Depends(security.get_current_admin)])
 
 @router.get("/", response_model=list[RoleResponse])
 def get_roles(db: Session = Depends(get_db)):

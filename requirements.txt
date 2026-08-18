@@ -6,3 +6,5 @@ psycopg2-binary
 argon2-cffi
 python-jose[crytography]
 pytest
+httpx2
+email-validator

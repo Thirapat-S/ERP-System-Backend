@@ -1,4 +1,5 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr, field_validator
+from pydantic_core.core_schema import ValidationInfo
 from typing import Optional
 from uuid import UUID
 from app.schemas.districtSchema import DistrictResponse
@@ -7,9 +8,17 @@ from app.schemas.provinceSchema import ProvinceResponse
 class CustomerBase(BaseModel):
     name: str
     phone_number: str
-    email: str
+    email: EmailStr
     address_line: str
 
+    @field_validator(
+        "name", "phone_number", "address_line"
+    )
+    @classmethod
+    def not_blank(cls, v: str, info: ValidationInfo) -> str:
+        if not v.strip():
+            raise ValueError(f"{info.field_name} can not be blank")
+        return v.strip()
 
 class CustomerCreate(CustomerBase):
     province_id: UUID

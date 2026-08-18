@@ -12,7 +12,7 @@ from uuid import UUID
 from app.utils.security import Security
 
 security = Security()
-router = APIRouter(prefix="/suppliers", tags=["Suppliers"], dependencies=[Depends(security.get_current_user)])
+router = APIRouter(prefix="/suppliers", tags=["Suppliers"], dependencies=[Depends(security.get_current_user), Depends(security.get_current_admin)])
 
 @router.get("/", response_model=list[SupplierResponse], status_code=200)
 def get_all_suppliers(district_id: UUID | None = None, province_id: UUID | None = None, db: Session = Depends(get_db)):
@@ -32,7 +32,7 @@ def get_supplier(supplier_id: UUID, db: Session = Depends(get_db)):
         raise_error(400, message="Supplier not found", error_detail=f"Supplier with id \"{supplier_id}\" not found")
     return supplier
 
-@router.post("/", response_model=SupplierResponse, status_code=200)
+@router.post("/", response_model=SupplierResponse, status_code=201)
 def create_supplier(suppiler: SupplierCreate, db: Session = Depends(get_db)):
     province = db.query(Province).filter(Province.id == suppiler.province_id).first()
     if not province:
@@ -41,7 +41,7 @@ def create_supplier(suppiler: SupplierCreate, db: Session = Depends(get_db)):
     if suppiler.district_id:
         district = db.query(District).filter(District.id == suppiler.district_id).first()
         if not district:
-            raise_error(400, message="Distruct is not exists", error_detail=f"District with id \"{suppiler.district_id}\" is not exists")
+            raise_error(400, message="District is not exists", error_detail=f"District with id \"{suppiler.district_id}\" is not exists")
 
     new_supplier = Supplier(**suppiler.model_dump())
 

@@ -9,7 +9,7 @@ from app.utils.security import Security
 from app.utils.raiseFunc import raise_error
 
 security = Security()
-router = APIRouter(prefix="/users", tags=["Users"])
+router = APIRouter(prefix="/users", tags=["Users"], dependencies=[Depends(security.get_current_user),Depends(security.get_current_admin)])
 
 @router.get("/", response_model=list[UserResponse])
 def get_users(db: Session = Depends(get_db)):
