@@ -9,3 +9,4 @@ find_district_by_name.py
 
 .vscode
 .pytest_cache
+data
