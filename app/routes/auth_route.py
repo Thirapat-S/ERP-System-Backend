@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, Response
 from app.database import get_db
 from sqlalchemy.orm import Session
-from app.models.userModel import User
-from app.schemas.authSchema import LoginRequest
-from app.utils.raiseFunc import raise_error
+from app.models.user_model import User
+from app.schemas.auth_schema import LoginRequest
+from app.utils.raise_helper import raise_error
 from app.utils.security import Security
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
@@ -26,4 +26,9 @@ def login(user: LoginRequest, response: Response, db: Session = Depends(get_db))
         samesite="lax"
     )
 
+    return {"success": True}
+
+@router.post("/logout", status_code=200)
+def logout(response: Response):
+    response.delete_cookie(key="access_token")
     return {"success": True}

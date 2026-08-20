@@ -4,11 +4,11 @@ import os
 from dotenv import load_dotenv
 from uuid import UUID
 from datetime import datetime, timedelta, timezone
-from app.models.userModel import User
+from app.models.user_model import User
 from fastapi import Cookie, Depends
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.utils.raiseFunc import raise_error
+from app.utils.raise_helper import raise_error
 
 load_dotenv()
 SECRET = os.getenv("JWT_SECRET")

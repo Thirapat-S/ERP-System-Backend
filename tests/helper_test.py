@@ -4,8 +4,8 @@ import random
 from uuid import UUID
 import pytest
 from app.utils.security import Security
-from app.models.userModel import User
-from app.models.districtModel import District
+from app.models.user_model import User
+from app.models.district_model import District
 from sqlalchemy.exc import IntegrityError
 
 security = Security()
@@ -61,6 +61,11 @@ def payload_create_customer(province_id: UUID, district_id: UUID = None):
         "address_line": "456 test address",
         "province_id": str(province_id),
         "district_id": str(district_id) if district_id else None
+    }
+
+def payload_create_product_category(name: str = "test_category"):
+    return {
+        "name": name
     }
 
 def create_user_bypass(db, ref_role: str = "user"):

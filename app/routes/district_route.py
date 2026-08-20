@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends, Query
 from app.database import get_db
 from sqlalchemy.orm import Session, joinedload
-from app.schemas.districtSchema import DistrictResponse
-from app.models.districtModel import District
+from app.schemas.district_schema import DistrictResponse
+from app.models.district_model import District
 from uuid import UUID
-from app.utils.raiseFunc import raise_error
+from app.utils.raise_helper import raise_error
 from typing import Annotated
 
 router = APIRouter(prefix="/districts", tags=["Districts"])

@@ -2,8 +2,8 @@ from pydantic import BaseModel, EmailStr, field_validator
 from pydantic_core.core_schema import ValidationInfo
 from typing import Optional
 from uuid import UUID
-from app.schemas.districtSchema import DistrictResponse
-from app.schemas.provinceSchema import ProvinceResponse
+from app.schemas.district_schema import DistrictResponse
+from app.schemas.province_schema import ProvinceResponse
 
 class CustomerBase(BaseModel):
     name: str

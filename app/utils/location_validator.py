@@ -1,6 +1,6 @@
 from app.database import SessionLocal
-from app.models.provinceModel import Province
-from app.models.districtModel import District
+from app.models.province_model import Province
+from app.models.district_model import District
 from sqlalchemy.orm import Session
 from uuid import UUID
 

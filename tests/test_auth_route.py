@@ -56,3 +56,19 @@ class TestAuthRoute:
         assert wrong_pword_res.status_code == 401
         pword_error_msg = wrong_pword_res.json()["detail"]["message"]
         assert uname_error_msg == pword_error_msg
+
+    def test_logout(self, db, client, auth_client):
+        user = create_user_bypass(db=db, ref_role=RoleRef.user)
+
+        login_res = client.post("/auth/login", json={
+            "username": user.username,
+            "password": TEST_PASSWORD
+        })
+
+        assert login_res.status_code == 200
+        assert client.cookies.get("access_token") is not None
+
+        res = client.post("/auth/logout")
+
+        assert res.status_code == 200
+        assert client.cookies.get("access_token") is None

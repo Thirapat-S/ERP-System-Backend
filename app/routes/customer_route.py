@@ -2,12 +2,12 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.schemas.customerSchema import CustomerCreate, CustomerResponse
-from app.models.customerModel import Customer
-from app.models.provinceModel import Province
-from app.models.districtModel import District
+from app.schemas.customer_schema import CustomerCreate, CustomerResponse
+from app.models.customer_model import Customer
+from app.models.province_model import Province
+from app.models.district_model import District
 from uuid import UUID
-from app.utils.raiseFunc import raise_error
+from app.utils.raise_helper import raise_error
 from app.utils.security import Security
 
 

@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.models.provinceModel import Province
-from app.schemas.provinceSchema import ProvinceResponse
+from app.models.province_model import Province
+from app.schemas.province_schema import ProvinceResponse
 from uuid import UUID
-from app.utils.raiseFunc import raise_error
+from app.utils.raise_helper import raise_error
 from typing import Annotated
 
 router = APIRouter(prefix="/provinces", tags=["Provinces"])

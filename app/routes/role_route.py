@@ -2,10 +2,10 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.models.roleModel import Role
-from app.schemas.roleSchema import RoleResponse, RoleCreate
+from app.models.role_model import Role
+from app.schemas.role_schema import RoleResponse, RoleCreate
 from uuid import UUID
-from app.utils.raiseFunc import raise_error
+from app.utils.raise_helper import raise_error
 from app.utils.security import Security
 
 security = Security()

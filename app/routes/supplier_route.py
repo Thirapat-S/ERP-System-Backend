@@ -2,11 +2,11 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from app.database import get_db
-from app.models.supplierModel import Supplier
-from app.schemas.supplierSchema import SupplierCreate, SupplierResponse
-from app.utils.raiseFunc import raise_error
-from app.models.districtModel import District
-from app.models.provinceModel import Province
+from app.models.supplier_model import Supplier
+from app.schemas.supplier_schema import SupplierCreate, SupplierResponse
+from app.utils.raise_helper import raise_error
+from app.models.district_model import District
+from app.models.province_model import Province
 from app.utils.location_validator import Location
 from uuid import UUID
 from app.utils.security import Security
