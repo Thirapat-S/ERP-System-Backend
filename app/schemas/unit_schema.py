@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-import uuid
+from uuid import UUID
 
 class UnitBase(BaseModel):
     name_th: str
@@ -10,7 +10,7 @@ class UnitCreate(UnitBase):
     pass
 
 class UnitResponse(UnitBase):
-    id: uuid.UUID
+    id: UUID
 
     class Config:
         from_attribute = True

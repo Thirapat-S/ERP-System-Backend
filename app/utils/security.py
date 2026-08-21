@@ -15,7 +15,13 @@ SECRET = os.getenv("JWT_SECRET")
 
 class Security:
     def __init__(self):
-        self.ph = PasswordHasher()
+        is_testing = os.getenv("TESTING") == "1"
+
+        self.ph = PasswordHasher(
+            time_cost=1 if is_testing else 2,
+            memory_cost=8 if is_testing else 19456,
+            parallelism=1
+        )
 
     def hash_password(self, password_plaintext):
         return self.ph.hash(password_plaintext)

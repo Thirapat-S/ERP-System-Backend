@@ -1,0 +1,16 @@
+[
+  { "name_th": "โลหะ", "name_en": "Metal" },
+  { "name_th": "พลาสติก", "name_en": "Plastic" },
+  { "name_th": "ยาง", "name_en": "Rubber" },
+  { "name_th": "เคมีภัณฑ์", "name_en": "Chemical" },
+  { "name_th": "อุปกรณ์ยึดจับ", "name_en": "Fastener" },
+  { "name_th": "อุปกรณ์ไฟฟ้า", "name_en": "Electrical Component" },
+  { "name_th": "ชิ้นงานกลึง/กัด", "name_en": "Machined Part" },
+  { "name_th": "ชิ้นงานเชื่อม", "name_en": "Welded Part" },
+  { "name_th": "ชิ้นงานดัดขึ้นรูป", "name_en": "Bent Part" },
+  { "name_th": "ชิ้นงานประกอบ", "name_en": "Assembled Part" },
+  { "name_th": "บรรจุภัณฑ์", "name_en": "Packaging" },
+  { "name_th": "วัสดุสิ้นเปลือง", "name_en": "Consumable" },
+  { "name_th": "เครื่องมือ/อุปกรณ์จับยึดงาน", "name_en": "Tooling" },
+  { "name_th": "อื่นๆ", "name_en": "Other" }
+]

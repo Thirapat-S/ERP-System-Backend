@@ -6,7 +6,7 @@ from app.models.product_category_model import ProductCategory
 from app.schemas.product_category_schema import ProductCategoryResponse, ProductCategoryCreate
 from app.utils.raise_helper import raise_error
 from app.utils.security import Security
-import uuid
+from uuid import UUID
 
 security = Security()
 router = APIRouter(prefix="/product-categories", tags=["Product-Categories"], dependencies=[Depends(security.get_current_user), Depends(security.get_current_admin)])
@@ -16,7 +16,7 @@ def get_all_product_categories(db: Session = Depends(get_db)):
     return db.query(ProductCategory).all()
 
 @router.get("/{product_category_id}", response_model=ProductCategoryResponse, status_code= 200)
-def get_product_category_by_id(product_category_id: uuid.UUID, db: Session = Depends(get_db)):
+def get_product_category_by_id(product_category_id: UUID, db: Session = Depends(get_db)):
     product_category = db.query(ProductCategory).filter(ProductCategory.id == product_category_id).first()
 
     if not product_category:
@@ -39,7 +39,7 @@ def create_product_category(product_category: ProductCategoryCreate, db: Session
     return new_product_category
 
 @router.put("/{product_category_id}", response_model=ProductCategoryResponse, status_code=200)
-def update_product_category(product_category_id: uuid.UUID ,product_category: ProductCategoryCreate, db: Session = Depends(get_db)):
+def update_product_category(product_category_id: UUID ,product_category: ProductCategoryCreate, db: Session = Depends(get_db)):
     existing = db.query(ProductCategory).filter(ProductCategory.id == product_category_id).first()
     if not existing:
         raise_error(400, message="Product category not found", error_detail=f"Product category with id \"{product_category_id}\" not found")
@@ -59,7 +59,7 @@ def update_product_category(product_category_id: uuid.UUID ,product_category: Pr
     return existing
 
 @router.delete("/{product_category_id}", status_code=200)
-def delete_product_category(product_category_id: uuid.UUID, db: Session = Depends(get_db)):
+def delete_product_category(product_category_id: UUID, db: Session = Depends(get_db)):
     product_category = db.query(ProductCategory).filter(ProductCategory.id == product_category_id).first()
 
     if not product_category:

@@ -33,7 +33,7 @@ class TestProductCategory:
         data = res.json()
 
         assert data["id"] == create_data["id"]
-        assert data["name"] == create_data["name"]
+        assert data["name_en"] == create_data["name_en"]
 
     def test_create_product_category(self, client, auth_client):
         auth_client(ref_role="admin")
@@ -47,9 +47,9 @@ class TestProductCategory:
         auth_client(ref_role="admin")
 
         payload = payload_create_product_category()
-        payload["name"] = ""
+        payload["name_en"] = ""
 
         res = client.post("/product-categories", json=payload)
         assert res.status_code == 422
         data = res.json()
-        assert "name" in data["detail"][0]["msg"]
+        assert "name_en" in data["detail"][0]["msg"]

@@ -7,4 +7,5 @@ class ProductCategory(Base):
     __tablename__ = "product_categories"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    name = Column(String, nullable=True)
+    name_th = Column(String, nullable=False)
+    name_en = Column(String, nullable=False)

@@ -1,5 +1,8 @@
 import pytest
 import os
+
+os.environ["TESTING"] = "1"
+
 import uuid
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker

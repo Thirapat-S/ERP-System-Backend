@@ -1,4 +1,5 @@
 import enum
+import decimal
 import uuid
 import random
 from uuid import UUID
@@ -56,16 +57,30 @@ def payload_create_supplier(province_id: UUID, district_id: UUID = None):
 def payload_create_customer(province_id: UUID, district_id: UUID = None):
     return {
         "name": _unique(text="test_customer"),
-        "phone_number": "0929066064",
+        "phone_number": "666000666",
         "email": f"{_unique(text="test_email")}@example.com",
         "address_line": "456 test address",
         "province_id": str(province_id),
         "district_id": str(district_id) if district_id else None
     }
 
-def payload_create_product_category(name: str = "test_category"):
+def payload_create_product_category():
     return {
-        "name": name
+        "name_en": "cat_en",
+        "name_th": "cate_th"
+    }
+
+def payload_create_product(category_id: UUID, unit_id: UUID):
+    return {
+        "sku": "STELL-CD-2550",
+        "name": "test_product",
+        "type": "finished_good",
+        "category_id": str(category_id),
+        "unit_id": str(unit_id),
+        "cost_price": 200000,
+        "sale_price": None,
+        "reorder_point": None,
+        "is_active": True
     }
 
 def create_user_bypass(db, ref_role: str = "user"):
@@ -102,3 +117,15 @@ def get_location(client):
     assert district_res.status_code == 200
     location = random.choice(district_res.json())
     return location
+
+def get_unit(client):
+    res = client.get("/units")
+    assert res.status_code == 200
+    unit = random.choice(res.json())
+    return unit
+
+def get_product_category(client):
+    res = client.get("/product-categories")
+    assert res.status_code == 200
+    product_category = random.choice(res.json())
+    return product_category
