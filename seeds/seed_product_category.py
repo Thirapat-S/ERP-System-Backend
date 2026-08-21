@@ -1,4 +1,4 @@
-from app.database import SessionLocal
+from seeds.seed_geometry_thailand import SessionLocal
 from app.models.product_category_model import ProductCategory
 import json
 from pathlib import Path

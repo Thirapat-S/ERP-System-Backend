@@ -13,7 +13,7 @@ class TestRoleRoute:
 
     def test_get_role(self, client, auth_client):
         auth_client(ref_role="admin")
-        payload = payload_create_role(role_name="test_user")
+        payload = payload_create_role(role_name="test")
         create_res = client.post("/roles", json=payload)
         assert create_res.status_code == 201
         get_res = client.get("/roles")
@@ -23,7 +23,7 @@ class TestRoleRoute:
 
     def test_get_role_by_id(self, client, auth_client):
         auth_client(ref_role="admin")
-        payload = payload_create_role(role_name="test_user")
+        payload = payload_create_role(role_name="test")
         create_res = client.post("/roles", json=payload)
         assert create_res.status_code == 201
         get_res = client.get(f"/roles/{create_res.json()["id"]}")
@@ -37,8 +37,9 @@ class TestRoleRoute:
 
     def test_create_role(self, client, auth_client):
         auth_client(ref_role="admin")
-        payload = payload_create_role(role_name="test_user")
+        payload = payload_create_role(role_name="test")
         create_res = client.post("/roles", json=payload)
+        print(create_res.json())
         assert create_res.status_code == 201
         data = create_res.json()
         assert data["name"] == payload["name"]
@@ -55,7 +56,7 @@ class TestRoleRoute:
 
     def test_update_role(self, client, auth_client):
         auth_client(ref_role="admin")
-        payload = payload_create_role(role_name="test_user")
+        payload = payload_create_role(role_name="test")
         create_res = client.post("/roles", json=payload)
         assert create_res.status_code == 201
         update_payload = payload.copy()
@@ -72,7 +73,7 @@ class TestRoleRoute:
 
     def test_delete_role(self, client, auth_client):
         auth_client(ref_role="admin")
-        payload = payload_create_role(role_name="test_user")
+        payload = payload_create_role(role_name="test")
         create_res = client.post("/roles", json=payload)
         assert create_res.status_code == 201
         delete_res = client.delete(f"/roles/{create_res.json()["id"]}")

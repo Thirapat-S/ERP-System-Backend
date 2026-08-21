@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from app.database import SessionLocal
+from seeds.seed_geometry_thailand import SessionLocal
 from app.models.unit_model import Unit
 
 SEED_FILE = Path(__file__).resolve().parent / "references" / "units_seed.json"

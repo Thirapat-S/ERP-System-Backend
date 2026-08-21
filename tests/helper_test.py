@@ -15,8 +15,8 @@ class RoleRef(str, enum.Enum):
     admin = "admin"
     user = "user"
 
-TEST_USER_ROLE_ID = "2ed2be93-03ee-480e-a0c9-3df496aaf43e"
-ADMIN_ROLE_ID = "bbfb78fc-8fcf-4267-a2cd-0ae2ee8253f2"
+TEST_USER_ROLE_ID = "a3582327-e538-477a-88af-226ca81604fe"
+ADMIN_ROLE_ID = "4b7164c2-07b1-4ca7-95ee-130529e40ad0"
 
 TEST_PASSWORD = "password1234"
 

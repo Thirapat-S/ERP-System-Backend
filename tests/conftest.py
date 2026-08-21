@@ -8,15 +8,20 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from fastapi.testclient import TestClient
 from app.main import app
-from app.database import get_db
+from app.database import get_db, Base
 from app.utils.security import Security
 from tests.helper_test import create_user_bypass, login
 from dotenv import load_dotenv
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-load_dotenv()
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / ".env.test", override=True)
 
 DATABASE_URL = os.getenv("DATABASE_URL")
+
+print(os.getenv("DATABASE_URL"))
 
 security = Security()
 
@@ -28,6 +33,13 @@ async def _noop_life_span(app):
     yield
 
 app.router.lifespan_context = _noop_life_span
+
+@pytest.fixture(scope="session", autouse=True)
+def setup_database():
+    print("DATABASE:", DATABASE_URL)
+    print("TABLES:", list(Base.metadata.tables.keys()))
+    Base.metadata.create_all(bind=engine)
+    yield
 
 @pytest.fixture(scope="function")
 def db():
