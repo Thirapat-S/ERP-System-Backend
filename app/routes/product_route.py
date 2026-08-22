@@ -19,6 +19,7 @@ def get_all_products(
         skip: Annotated[int, Query(ge=0)] = 0,
         limit: Annotated[int, Query(ge=10, le=100)] = 10,
         category_id: UUID | None = None,
+        is_active: bool | None = None,
         db: Session = Depends(get_db)
     ):
 
@@ -33,6 +34,9 @@ def get_all_products(
             raise_error(404, message="Can not found product with this category", error_detail=f"Can not found product with category id \"{category_id}\"")
 
         query = query.filter(Product.category_id == category_id)
+
+    if is_active is not None:
+        query = query.filter(Product.is_active == is_active)
 
     return query.offset(skip).limit(limit).all()
 

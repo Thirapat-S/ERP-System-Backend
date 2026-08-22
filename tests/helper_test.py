@@ -83,6 +83,14 @@ def payload_create_product(category_id: UUID, unit_id: UUID):
         "is_active": True
     }
 
+def payload_create_bom_header(product_id: UUID):
+    return {
+        "product_id": str(product_id),
+        "version": "1.0",
+        "output_qty": 10.00,
+        "is_active": True
+    }
+
 def create_user_bypass(db, ref_role: str = "user"):
     payload = payload_create_user(ref_role=ref_role)
 
@@ -129,3 +137,12 @@ def get_product_category(client):
     assert res.status_code == 200
     product_category = random.choice(res.json())
     return product_category
+
+def get_product(client):
+    unit = get_unit(client)
+    category = get_product_category(client)
+    payload = payload_create_product(category_id=category["id"], unit_id=unit["id"])
+    res = client.post("/products", json=payload)
+    assert res.status_code == 201
+    data = res.json()
+    return data

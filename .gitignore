@@ -1,13 +1,11 @@
 .env
 .env.local
 env
-
 __pycache__
-
 data
 seed_geography.py
 find_district_by_name.py
-
 .vscode
 .pytest_cache
 data
+README.md
