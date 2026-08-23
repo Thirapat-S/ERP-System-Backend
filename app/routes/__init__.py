@@ -11,6 +11,7 @@ from app.routes.supplier_route import router as supplier_router
 from app.routes.user_route import router as user_router
 from app.routes.unit_route import router as unit_router
 from app.routes.bom_header_route import router as bom_header_router
+from app.routes.bom_item_route import router as bom_item_router
 
 def register_routes(app: FastAPI) -> None:
     app.include_router(auth_router)
@@ -24,3 +25,4 @@ def register_routes(app: FastAPI) -> None:
     app.include_router(unit_router)
     app.include_router(product_router)
     app.include_router(bom_header_router)
+    app.include_router(bom_item_router)

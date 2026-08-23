@@ -15,8 +15,8 @@ class RoleRef(str, enum.Enum):
     admin = "admin"
     user = "user"
 
-TEST_USER_ROLE_ID = "a3582327-e538-477a-88af-226ca81604fe"
-ADMIN_ROLE_ID = "4b7164c2-07b1-4ca7-95ee-130529e40ad0"
+TEST_USER_ROLE_ID = "afc15c67-7a2b-43dd-a71a-a6929748f4cb"
+ADMIN_ROLE_ID = "0ad99111-ce42-46d1-a551-1637ce1c5e2b"
 
 TEST_PASSWORD = "password1234"
 
@@ -72,7 +72,7 @@ def payload_create_product_category():
 
 def payload_create_product(category_id: UUID, unit_id: UUID):
     return {
-        "sku": "STELL-CD-2550",
+        "sku": str(uuid.uuid4()),
         "name": "test_product",
         "type": "finished_good",
         "category_id": str(category_id),
@@ -89,6 +89,13 @@ def payload_create_bom_header(product_id: UUID):
         "version": "1.0",
         "output_qty": 10.00,
         "is_active": True
+    }
+
+def payload_create_bom_item(bom_header_id: UUID, material_id: UUID):
+    return {
+        "bom_header_id": str(bom_header_id),
+        "material_id": str(material_id),
+        "quantity": 10
     }
 
 def create_user_bypass(db, ref_role: str = "user"):
@@ -143,6 +150,15 @@ def get_product(client):
     category = get_product_category(client)
     payload = payload_create_product(category_id=category["id"], unit_id=unit["id"])
     res = client.post("/products", json=payload)
+    print(res.json())
+    assert res.status_code == 201
+    data = res.json()
+    return data
+
+def get_bom_header(client):
+    product = get_product(client)
+    payload = payload_create_bom_header(product_id=product["id"])
+    res = client.post("/bom-headers", json=payload)
     assert res.status_code == 201
     data = res.json()
     return data

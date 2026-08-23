@@ -26,7 +26,7 @@ def get_all_bom_header(
     if product_id:
         product = db.query(Product).filter(Product.id == product_id).first()
         if not product_id:
-            raise_error(400, message="Bom header cannot found with product id", error_detail=f"Bom header cannot found with product id \"{product_id}\"")
+            raise_error(400, message="BOM header cannot found with product id", error_detail=f"Bom header cannot found with product id \"{product_id}\"")
 
         query = query.filter(BomHeader.product_id == product_id)
 
