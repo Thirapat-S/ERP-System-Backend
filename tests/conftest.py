@@ -4,7 +4,7 @@ import os
 os.environ["TESTING"] = "1"
 
 import uuid
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from fastapi.testclient import TestClient
 from app.main import app
@@ -48,7 +48,8 @@ def db():
     yield session
 
     session.close()
-    transaction.rollback()
+    if transaction.is_active:
+        transaction.rollback()
     connection.close()
 
 @pytest.fixture(scope="function")

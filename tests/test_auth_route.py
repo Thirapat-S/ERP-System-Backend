@@ -57,7 +57,7 @@ class TestAuthRoute:
         pword_error_msg = wrong_pword_res.json()["detail"]["message"]
         assert uname_error_msg == pword_error_msg
 
-    def test_logout(self, db, client, auth_client):
+    def test_logout(self, db, client):
         user = create_user_bypass(db=db, ref_role=RoleRef.user)
 
         login_res = client.post("/auth/login", json={
