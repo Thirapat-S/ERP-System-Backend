@@ -19,7 +19,7 @@ def get_all_bom_item(bom_header_id: UUID | None = None ,db: Session = Depends(ge
 
     if bom_header_id:
         bom_header = db.query(BomHeader).filter(BomHeader.id == bom_header_id).first()
-        if not bom_header_id:
+        if not bom_header:
             raise_error(404, message="BOM item can not found with BOM header id", error_detail=f"BOM item can not found with BOM header id \"{bom_header_id}\"")
         query = query.filter(BomItem.bom_header_id == bom_header_id)
 

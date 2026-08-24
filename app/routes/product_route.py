@@ -31,7 +31,7 @@ def get_all_products(
     if category_id:
         category = db.query(ProductCategory).filter(ProductCategory.id == category_id).first()
         if not category:
-            raise_error(404, message="Can not found product with this category", error_detail=f"Can not found product with category id \"{category_id}\"")
+            raise_error(400, message="Can not found product with this category", error_detail=f"Can not found product with category id \"{category_id}\"")
 
         query = query.filter(Product.category_id == category_id)
 
@@ -83,11 +83,11 @@ def create_product(product: ProductCreate, db: Session = Depends(get_db)):
 def update_product(product_id: UUID ,product: ProductCreate, db: Session = Depends(get_db)):
     category_exists = db.query(ProductCategory).filter(ProductCategory.id == product.category_id).first()
     if not category_exists:
-        raise_error(400, message="Category is not exists", error_detail=f"Category id \"{product.category_id}\" is not exists")
+        raise_error(400, message="Category is not exists", error_detail=f"Category with id \"{product.category_id}\" does not exists")
 
     unit_exists = db.query(Unit).filter(Unit.id == product.unit_id).first()
     if not unit_exists:
-        raise_error(400, message="Unit is not exists", error_detail=f"Unit id \"{product.unit_id}\" is not exists")
+        raise_error(400, message="Unit is not exists", error_detail=f"Unit with id \"{product.unit_id}\" does not exists")
 
 
     existing = db.query(Product).filter(Product.id == product_id).first()

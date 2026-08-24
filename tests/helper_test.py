@@ -8,6 +8,7 @@ from app.utils.security import Security
 from app.models.user_model import User
 from app.models.district_model import District
 from sqlalchemy.exc import IntegrityError
+from datetime import datetime
 
 security = Security()
 
@@ -98,6 +99,24 @@ def payload_create_bom_item(bom_header_id: UUID, material_id: UUID):
         "quantity": 10
     }
 
+def payload_create_purchase_order(supplier_id: UUID, creator_id: UUID):
+
+    class PurchaseOrderStatus(str, enum.Enum):
+        draft = "draft"
+        ordered = "ordered"
+        partially_recived = "partially_received"
+        received = "received"
+        cancelled = "cancelled"
+
+    return {
+        "po_number": str(uuid.uuid4()),
+        "supplier_id": str(supplier_id),
+        "status": PurchaseOrderStatus.draft,
+        "order_date": datetime.now().isoformat(),
+        "expected_date": None,
+        "created_by": str(creator_id)
+    }
+
 def create_user_bypass(db, ref_role: str = "user"):
     payload = payload_create_user(ref_role=ref_role)
 
@@ -159,6 +178,23 @@ def get_bom_header(client):
     product = get_product(client)
     payload = payload_create_bom_header(product_id=product["id"])
     res = client.post("/bom-headers", json=payload)
+    assert res.status_code == 201
+    data = res.json()
+    return data
+
+def get_supplier(client):
+    location = get_location(client)
+    district = location
+    province = location["province"]
+    payload = payload_create_supplier(province_id=province["id"], district_id=district["id"])
+    res = client.post("/suppliers", json=payload)
+    assert res.status_code == 201
+    data = res.json()
+    return data
+
+def get_user(client):
+    payload = payload_create_user()
+    res = client.post("/users", json=payload)
     assert res.status_code == 201
     data = res.json()
     return data

@@ -16,10 +16,35 @@ router = APIRouter(prefix="/suppliers", tags=["Suppliers"], dependencies=[Depend
 
 @router.get("/", response_model=list[SupplierResponse], status_code=200)
 def get_all_suppliers(district_id: UUID | None = None, province_id: UUID | None = None, db: Session = Depends(get_db)):
+
+    if province_id:
+        province = db.query(Province).filter(Province.id == province_id).first()
+
+        if not province:
+            raise_error(
+                400,
+                message="Province not found",
+                error_detail=f"Province with id \"{province_id}\" does not exists"
+            )
+
+    if district_id:
+
+        district = db.query(District).filter(District.id == district_id).first()
+
+        if not district:
+            raise_error(400, message="District not found", error_detail=f"District with id \"{district_id}\" does not exists") 
+
+        if province_id and district.province_id != province_id:
+            raise_error(
+                400,
+                message="District does not belong to this province",
+                error_detail="The specified district is not part of the specified province",
+            )
     query = db.query(Supplier)
 
     if province_id:
         query = query.filter(Supplier.province_id == province_id)
+
     if district_id:
         query = query.filter(Supplier.district_id == district_id)
 
@@ -33,17 +58,23 @@ def get_supplier(supplier_id: UUID, db: Session = Depends(get_db)):
     return supplier
 
 @router.post("/", response_model=SupplierResponse, status_code=201)
-def create_supplier(suppiler: SupplierCreate, db: Session = Depends(get_db)):
-    province = db.query(Province).filter(Province.id == suppiler.province_id).first()
+def create_supplier(supplier: SupplierCreate, db: Session = Depends(get_db)):
+    province = db.query(Province).filter(Province.id == supplier.province_id).first()
     if not province:
-        raise_error(400, message="Province is not exists", error_detail=f"Province with id \"{suppiler.province_id}\" is not exists")
+        raise_error(400, message="Province is not exists", error_detail=f"Province with id \"{supplier.province_id}\" is not exists")
 
-    if suppiler.district_id:
-        district = db.query(District).filter(District.id == suppiler.district_id).first()
+    if supplier.district_id:
+        district = db.query(District).filter(District.id == supplier.district_id).first()
         if not district:
-            raise_error(400, message="District is not exists", error_detail=f"District with id \"{suppiler.district_id}\" is not exists")
+            raise_error(400, message="District is not exists", error_detail=f"District with id \"{supplier.district_id}\" is not exists")
+        if district.province_id != supplier.province_id:
+            raise_error(
+                400,
+                message="District does not belong to this province",
+                error_detail="The specified district is not part of the specified province",
+            )
 
-    new_supplier = Supplier(**suppiler.model_dump())
+    new_supplier = Supplier(**supplier.model_dump())
 
     db.add(new_supplier)
 
@@ -54,9 +85,9 @@ def create_supplier(suppiler: SupplierCreate, db: Session = Depends(get_db)):
         error_message = str(e.orig)
 
         if "suppliers_tax_id_key" in error_message:
-            raise_error(400, message="Tax id already used", error_detail=f"Tax is \"{suppiler.tax_id}\" already used")
+            raise_error(400, message="Tax id already used", error_detail=f"Tax is \"{supplier.tax_id}\" already used")
         elif "suppliers_email_key" in error_message:
-            raise_error(400, message="Email already used", error_detail=f"Email \"{suppiler.email}\" already used")
+            raise_error(400, message="Email already used", error_detail=f"Email \"{supplier.email}\" already used")
         else:
             raise_error(400, error_detail="Database integrity error", error_message=error_message)
 
@@ -68,18 +99,26 @@ def update_supplier(supplier_id: UUID, supplier: SupplierCreate, db: Session = D
 
     existing = db.query(Supplier).filter(Supplier.id == supplier_id).first()
     if not existing:
-        raise_error(404, message="Supplier not found", error_detail=f"Supplier with id \"{supplier_id}\" is invalid")
+        raise_error(404, message="Supplier not found", error_detail=f"Supplier with id \"{supplier_id}\" does not exists")
 
-    isValidLocation = Location.isValid(province_id=supplier.province_id, district_id=supplier.district_id, db=db)
+    province = db.query(Province).filter(Province.id == supplier.province_id).first()
+    if not province:
+        raise_error(400, message="Province is not exists", error_detail=f"Province with id \"{supplier.province_id}\" is not exists")
 
-    if not isValidLocation:
-        raise_error(400, message="Province or district is invalid", error_detail=f"Province [id: {supplier.province_id}] or district [id: {supplier.district_id}] is invalid")
+    if supplier.district_id:
+        district = db.query(District).filter(District.id == supplier.district_id).first()
+        if not district:
+            raise_error(400, message="District is not exists", error_detail=f"District with id \"{supplier.district_id}\" is not exists")
+        if district.province_id != supplier.province_id:
+            raise_error(
+                400,
+                message="District does not belong to this province",
+                error_detail="The specified district is not part of the specified province",
+            )
 
     for key, value in supplier.model_dump().items():
         setattr(existing, key, value)
-
-    db.add(existing)
-
+        
     try:
         db.commit()
     except IntegrityError as e:
@@ -89,7 +128,7 @@ def update_supplier(supplier_id: UUID, supplier: SupplierCreate, db: Session = D
         if "suppliers_tax_id_key" in error_message:
             raise_error(400, message="Tax already used", error_detail=f"Tax \"{supplier.tax_id}\" already used")
         elif "suppliers_email_key" in error_message:
-            raise_error(400, message="Email alraedy used", error_detail=f"Email \"{supplier.email}\" already used")
+            raise_error(400, message="Email already used", error_detail=f"Email \"{supplier.email}\" already used")
         else:
             raise_error(400, message="Database integrity error", error_detail=error_message)
 

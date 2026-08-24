@@ -18,12 +18,37 @@ router = APIRouter(prefix="/customers", tags=["Customers"], dependencies=[Depend
 @router.get("/", response_model=list[CustomerResponse], status_code=200)
 def get_customers(district_id: UUID | None = None, province_id: UUID | None = None, db: Session = Depends(get_db)):
 
+    if province_id:
+        province = db.query(Province).filter(Province.id == province_id).first()
+
+        if not province:
+            raise_error(
+                404,
+                message="Province not found",
+                error_detail=f"Province with id \"{province_id}\" does not exists"
+            )
+
+    if district_id:
+
+        district = db.query(District).filter(District.id == district_id).first()
+
+        if not district:
+            raise_error(404, message="District not found", error_detail=f"District with id \"{district_id}\" does not exists") 
+
+        if province_id and district.province_id != province_id:
+            raise_error(
+                400,
+                message="District does not belong to this province",
+                error_detail="The specified district is not part of the specified province",
+            )
+
     query = db.query(Customer)
+
+    if province_id:
+        query = query.filter(Customer.province_id == province_id)
 
     if district_id:
         query = query.filter(Customer.district_id == district_id)
-    if province_id:
-        query = query.filter(Customer.province_id == province_id)
 
     return query.all()
 

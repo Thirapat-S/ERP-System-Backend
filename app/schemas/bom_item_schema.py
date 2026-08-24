@@ -31,3 +31,6 @@ class BomItemResponse(BomItemBase):
 
     bom_header: BomHeaderNested
     material: MaterialNested
+
+    class Config:
+        from_attributes = True
